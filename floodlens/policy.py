@@ -28,6 +28,10 @@ def features(run,sites,obs,t,target):
     return np.array([now,now-old,float(run['rain'][t])/100,float(np.mean(run['rain'][max(0,t-6):t+1]))/100,elev,gauge_elev,float(dist.min())/len(z),now*float(run['rain'][t])/100])
 
 def route(z,estimate,budget_m=420,speed_m_s=6,time_budget_s=120,dwell_s=5,kind='priority'):
+    if kind not in ('priority','nearest'):raise ValueError('unknown route policy')
+    for value in (budget_m,speed_m_s,time_budget_s,dwell_s):
+        if isinstance(value,(bool,np.bool_)) or not isinstance(value,(int,float,np.integer,np.floating)) or not np.isfinite(value):
+            raise ValueError('route limits must be finite numbers')
     if budget_m<0 or speed_m_s<=0 or time_budget_s<0 or dwell_s<0:raise ValueError('Invalid route budget')
     sites=crossings(len(z));base=(0,0);pos=base;elapsed=0.;distance=0.;arrivals=[];remaining=set(range(len(sites)))
     while remaining:
