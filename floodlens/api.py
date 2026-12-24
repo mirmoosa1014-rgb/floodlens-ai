@@ -26,7 +26,10 @@ def metrics():return json.loads((ROOT/'results/summary.json').read_text())
 def scenario(s:Scenario):
     if s.policy not in ['random','grid','information'] or s.route_policy not in ['priority','nearest']:raise HTTPException(422,'Unknown policy')
     run=simulate(Config(seed=s.seed,family=s.family,intensity=s.intensity));sites=gauges(run['z'],s.policy,s.seed);obs=observations(run,sites,s.seed+1000)
-    modelpath=ROOT/'models/nowcast.json';m=load(modelpath) if modelpath.exists() else None;predictions=[]
+    modelpath=ROOT/'models/nowcast.json'
+    try:m=load(modelpath)
+    except (OSError,ValueError,TypeError,KeyError):m=None
+    predictions=[]
     for t in range(90):
         x=np.array([features(run,sites,obs,t,p) for p in crossings(16)]);q=predict(m,x) if m else x[:,0];predictions.append(q.tolist())
     # At t=15 (five minutes), use only then-issued forecasts to inspect likely issues.
