@@ -5,3 +5,5 @@ Eight standardized features: inverse-distance gauge depth; change since three st
 Terrain families split before scaling/fitting; means/scales use training only. Validation residuals set one 90th-percentile absolute interval. Test identities are in model JSON. Missing model uses current gauge interpolation. Malformed schemas fail rather than loading arbitrary serialized content.
 
 Gauge-only interval coverage is 70.03% on mixed heldout/OOD evaluation. Inspection corrections do not inherit this calibration. Training uses fixed relief-selected gauges; random/grid placement is an additional distribution shift. Point corrections are causal, short-lived and nonnegative. Neither training nor testing provides field-safety certification or a calibrated probability of flooding.
+
+Saved `interval90_m` values must be finite, nonnegative numbers or null. Missing intervals are treated as uncalibrated (null), while invalid intervals reject the snapshot and trigger the scenario API fallback. This validation does not imply that nominal coverage holds under distribution shift.

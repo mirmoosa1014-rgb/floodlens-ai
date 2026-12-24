@@ -21,4 +21,7 @@ def load(path):
         if values.shape!=(length,) or not np.isfinite(values).all():raise ValueError('Invalid model vector: '+key)
         if key=='scale' and np.any(values<=0):raise ValueError('Model scales must be positive')
         m[key]=values.tolist()
+    interval=m.get('interval90_m')
+    if interval is not None and (type(interval) not in (int,float) or not np.isfinite(interval) or interval<0):raise ValueError('Model interval must be a finite nonnegative number or null')
+    m['interval90_m']=interval
     return m
